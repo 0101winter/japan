@@ -1,0 +1,1361 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="MAISON VOYAGE" />
+  <meta name="theme-color" content="#14100E" id="metaThemeColor" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="apple-touch-icon" href="https://cdn-icons-png.flaticon.com/512/826/826070.png" />
+  <title>MAISON VOYAGE｜精品多人共編旅行誌</title>
+
+  <!-- 精品字體：Cinzel (法式奢華大寫襯線) + Cormorant Garamond + JetBrains Mono + 思源黑體 -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=JetBrains+Mono:wght@500;700;800&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+  
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- SortableJS (拖曳排序) -->
+  <script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.2/Sortable.min.js"></script>
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <style>
+    /* EBONY (預設 LV 深棕黑檀皮革 + 香檳金) 與 IVORY (象牙白皮 + 古銅金) */
+    :root {
+      --bg-app: #14100E;
+      --bg-header: rgba(20, 16, 14, 0.90);
+      --bg-card: #1D1815;
+      --bg-elevated: #261F1B;
+      --bg-subtle: #312822;
+      --gold-primary: #C6A87C;
+      --gold-light: #E2C99E;
+      --gold-dark: #8C6D46;
+      --border-gold: rgba(198, 168, 124, 0.24);
+      --border-subtle: rgba(198, 168, 124, 0.12);
+      --text-primary: #F7F3EC;
+      --text-secondary: #A89B8C;
+      --text-muted: #6E6256;
+      --shadow-luxury: 0 14px 34px -10px rgba(0, 0, 0, 0.75);
+      --pattern-color: rgba(198, 168, 124, 0.03);
+    }
+
+    html.theme-ivory {
+      --bg-app: #F6F2EB;
+      --bg-header: rgba(246, 242, 235, 0.90);
+      --bg-card: #FFFFFF;
+      --bg-elevated: #EFE9DF;
+      --bg-subtle: #E5DDD0;
+      --gold-primary: #9E7B4F;
+      --gold-light: #B89362;
+      --gold-dark: #755834;
+      --border-gold: rgba(158, 123, 79, 0.28);
+      --border-subtle: rgba(158, 123, 79, 0.14);
+      --text-primary: #1F1916;
+      --text-secondary: #75685C;
+      --text-muted: #B0A496;
+      --shadow-luxury: 0 10px 28px -8px rgba(31, 25, 22, 0.08);
+      --pattern-color: rgba(158, 123, 79, 0.035);
+    }
+
+    body {
+      background-color: var(--bg-app);
+      color: var(--text-primary);
+      font-family: 'Noto Sans TC', sans-serif;
+      /* 極細 Damier 菱格暗紋 */
+      background-image: 
+        linear-gradient(45deg, var(--pattern-color) 25%, transparent 25%),
+        linear-gradient(-45deg, var(--pattern-color) 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, var(--pattern-color) 75%),
+        linear-gradient(-45deg, transparent 75%, var(--pattern-color) 75%);
+      background-size: 28px 28px;
+      background-position: 0 0, 0 14px, 14px -14px, -14px 0;
+      padding-top: env(safe-area-inset-top);
+      padding-bottom: calc(env(safe-area-inset-bottom) + 98px);
+      -webkit-tap-highlight-color: transparent;
+      overscroll-behavior-y: none;
+      transition: background-color 0.3s ease, color 0.3s ease;
+    }
+
+    .font-maison {
+      font-family: 'Cinzel', 'Cormorant Garamond', serif;
+    }
+
+    .font-mono-num {
+      font-family: 'JetBrains Mono', monospace;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    /* LV 硬箱雙框皮革卡片 */
+    .maison-card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-gold);
+      box-shadow: var(--shadow-luxury), inset 0 0 0 3px var(--bg-card), inset 0 0 0 4px var(--border-subtle);
+      border-radius: 18px;
+      transition: all 0.2s ease;
+    }
+
+    .maison-elevated {
+      background-color: var(--bg-elevated);
+      border: 1px solid var(--border-gold);
+    }
+
+    /* 香檳拉絲金箔按鈕 */
+    .gold-foil-btn {
+      background: linear-gradient(135deg, #DFC295 0%, #C6A87C 50%, #9E7B4F 100%);
+      color: #14100E;
+      box-shadow: 0 6px 18px -4px rgba(198, 168, 124, 0.35);
+    }
+
+    .gold-text-gradient {
+      background: linear-gradient(135deg, var(--gold-light) 0%, var(--gold-primary) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    /* 拖曳效果 */
+    .sortable-ghost { opacity: 0.3; transform: scale(0.98); }
+    .sortable-chosen { box-shadow: 0 22px 44px -12px rgba(0, 0, 0, 0.85); transform: scale(1.02); z-index: 20; }
+
+    /* 客製化 24H 滾輪選擇器 */
+    .wheel-scroller {
+      height: 144px;
+      overflow-y: scroll;
+      scroll-snap-type: y mandatory;
+      scroll-behavior: smooth;
+    }
+    .wheel-item {
+      height: 48px;
+      scroll-snap-align: center;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 19px;
+      font-weight: 600;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .wheel-item.selected {
+      color: var(--gold-primary);
+      font-size: 24px;
+      font-weight: 800;
+      transform: scale(1.08);
+    }
+
+    @keyframes sheetSlideUp {
+      0% { opacity: 0; transform: translateY(20px); }
+      100% { opacity: 1; transform: translateY(0); }
+    }
+    .animate-sheet { animation: sheetSlideUp 0.24s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+  </style>
+</head>
+<body class="min-h-screen select-none">
+
+  <!-- 頂部浮動 Toast 通知 -->
+  <div id="toastBanner" class="fixed top-5 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-all duration-300 -translate-y-4">
+    <div class="px-4 py-2 rounded-full gold-foil-btn text-xs font-extrabold tracking-wider shadow-2xl flex items-center gap-2">
+      <span class="w-1.5 h-1.5 rounded-full bg-[#14100E]"></span>
+      <span id="toastMessage">已更新</span>
+    </div>
+  </div>
+
+  <!-- 頂部精品導航欄 -->
+  <header style="background-color: var(--bg-header); border-color: var(--border-gold);" 
+    class="sticky top-0 z-30 backdrop-blur-xl border-b px-4 pt-3.5 pb-3">
+    <div class="max-w-lg mx-auto">
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex-1 min-w-0">
+          <div class="flex items-center gap-2 text-[10px] font-maison font-bold tracking-[0.24em] uppercase" style="color: var(--gold-primary);">
+            <span>MAISON VOYAGE</span>
+            <span style="color: var(--text-muted);">•</span>
+            <span id="tripCodeDisplay" class="font-mono-num tracking-widest">NO. ---</span>
+          </div>
+          <input id="tripTitleInput" type="text" value="PARIS & TOKYO GRAND TOUR" 
+            style="color: var(--text-primary);"
+            class="font-maison text-lg font-bold tracking-wide bg-transparent border-b border-transparent focus:border-[#C6A87C] focus:outline-none w-full truncate mt-0.5"
+            onchange="updateTripMeta()" />
+        </div>
+
+        <div class="flex items-center gap-1.5 flex-shrink-0">
+          <!-- EBONY / IVORY 皮革色切換 -->
+          <button id="themeToggleBtn" onclick="toggleTheme()" 
+            style="color: var(--gold-primary);"
+            class="h-9 px-3 rounded-xl maison-elevated text-[10px] font-maison font-bold tracking-widest flex items-center gap-1.5 active:scale-95 transition-all"
+            title="切換皮革主題">
+            <i id="themeIcon" data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+            <span id="themeLabel">EBONY</span>
+          </button>
+
+          <!-- 鎖定開關 -->
+          <button id="lockToggleBtn" onclick="toggleLock()" 
+            class="h-9 px-3 rounded-xl text-[11px] font-bold flex items-center gap-1.5 active:scale-95 transition-all">
+          </button>
+
+          <!-- 分享共編連結 -->
+          <button onclick="shareTrip()" 
+            class="w-9 h-9 rounded-xl gold-foil-btn flex items-center justify-center active:scale-90 transition-all"
+            title="分享共編連結">
+            <i data-lucide="send" class="w-4 h-4"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- 動態日曆按鍵列（出發日 → 結束日） -->
+      <div class="flex items-center justify-between mt-3 gap-2">
+        <button id="dynamicCalendarBtn" onclick="openCalendarModal()" 
+          class="group flex-1 flex items-center justify-between maison-elevated rounded-xl px-3.5 py-2 active:scale-[0.98] transition-all">
+          <div class="flex items-center gap-3">
+            <div class="w-8 h-8 rounded-lg gold-foil-btn flex items-center justify-center group-hover:scale-105 transition-transform">
+              <i data-lucide="calendar" class="w-4 h-4"></i>
+            </div>
+            <div class="text-left">
+              <div class="text-[9px] font-maison font-bold tracking-[0.2em] uppercase" style="color: var(--gold-primary);">DEPARTURE — RETURN</div>
+              <div id="dateRangeLabel" class="font-mono-num text-xs font-bold mt-0.5">
+                2026/10/12 → 10/16
+              </div>
+            </div>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <span id="totalDaysPill" style="background-color: var(--bg-subtle); color: var(--gold-primary); border: 1px solid var(--border-gold);" 
+              class="px-2.5 py-0.5 rounded-md font-mono-num text-[11px] font-bold">
+              5D4N
+            </span>
+            <i data-lucide="chevrons-up-down" class="w-3.5 h-3.5" style="color: var(--gold-primary);"></i>
+          </div>
+        </button>
+
+        <!-- 同步狀態膠囊 -->
+        <div id="syncStatus" class="flex-shrink-0 px-3 py-2.5 rounded-xl maison-elevated text-[10px] font-maison font-bold tracking-wider flex items-center gap-1.5" style="color: var(--text-secondary);">
+          <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+          <span>SYNC</span>
+        </div>
+      </div>
+
+      <!-- 天數動態滑動頁籤 -->
+      <div id="dayTabsContainer" class="mt-3">
+        <div id="dayTabs" class="flex gap-2 overflow-x-auto no-scrollbar py-0.5 scroll-smooth"></div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== 視圖 1：行程表 ==================== -->
+  <main id="view-schedule" class="max-w-lg mx-auto px-4 pt-4">
+    <!-- 鎖定橫幅 -->
+    <div id="lockedBanner" class="hidden mb-4 px-4 py-3 rounded-xl gold-foil-btn text-xs font-bold flex items-center justify-between">
+      <div class="flex items-center gap-2">
+        <i data-lucide="lock" class="w-3.5 h-3.5"></i>
+        <span class="tracking-wide">LOCKED — 行程已鎖定防誤觸</span>
+      </div>
+      <button onclick="toggleLock()" class="underline text-[11px] font-maison uppercase tracking-wider">Unlock</button>
+    </div>
+
+    <!-- LV 行李吊牌風格當日封面卡 (Porte-Adresse) -->
+    <div class="maison-card p-5 mb-4 relative overflow-hidden">
+      <!-- 裝飾性行李吊牌鉚釘 -->
+      <div class="flex items-center justify-between mb-2">
+        <span class="text-[9px] font-maison tracking-[0.28em] uppercase" style="color: var(--gold-primary);">MALLES, VALISES & SACS • ITINERARY</span>
+        <span class="w-2 h-2 rounded-full border" style="border-color: var(--gold-primary); background-color: var(--bg-subtle);"></span>
+      </div>
+
+      <div class="flex items-center justify-between pt-1">
+        <div>
+          <div class="flex items-baseline gap-2.5">
+            <span id="currentDayTitle" class="font-maison text-2xl font-extrabold tracking-wider gold-text-gradient">DAY 01</span>
+            <span id="currentDateDisplay" style="background-color: var(--bg-subtle); color: var(--text-primary); border: 1px solid var(--border-subtle);" 
+              class="px-2.5 py-0.5 rounded-md font-mono-num text-xs font-bold"></span>
+          </div>
+          <p id="daySummaryText" class="text-xs mt-1.5" style="color: var(--text-secondary);">已排定 0 個精品行程</p>
+        </div>
+
+        <!-- 右側預算框 -->
+        <div class="text-right pl-4 border-l" style="border-color: var(--border-gold);">
+          <span class="text-[9px] font-maison uppercase tracking-[0.2em] block" style="color: var(--gold-primary);">DAILY BUDGET</span>
+          <span id="dayCostDisplay" class="font-mono-num text-xl font-extrabold tracking-tight mt-0.5 block">¥ 0</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 行程卡片列表 -->
+    <div id="itineraryList" class="space-y-3.5 min-h-[220px]"></div>
+
+    <!-- 空狀態 -->
+    <div id="emptyState" class="hidden text-center py-14 px-4 maison-card">
+      <div class="w-11 h-11 rounded-xl maison-elevated flex items-center justify-center mx-auto mb-3" style="color: var(--gold-primary);">
+        <i data-lucide="compass" class="w-5 h-5"></i>
+      </div>
+      <p class="font-maison text-sm font-bold tracking-wider">NO ITINERARY YET</p>
+      <p class="text-xs mt-1.5" style="color: var(--text-secondary);">點擊右下角「新增行程」規劃今日路線與地點</p>
+    </div>
+  </main>
+
+  <!-- ==================== 視圖 2：費用統計 ==================== -->
+  <main id="view-expenses" class="hidden max-w-lg mx-auto px-4 pt-4">
+    <div class="maison-card p-5 mb-4">
+      <div class="flex items-center justify-between mb-4">
+        <span class="text-[10px] font-maison font-bold uppercase tracking-[0.2em]" style="color: var(--gold-primary);">CURRENCY & RATE</span>
+        <div class="flex items-center gap-1.5">
+          <select id="currencySelect" onchange="updateCurrency()" style="background-color: var(--bg-subtle); color: var(--text-primary); border: 1px solid var(--border-gold);" 
+            class="rounded-lg px-2.5 py-1.5 font-mono-num text-xs font-bold focus:outline-none">
+            <option value="JPY">JPY (¥)</option>
+            <option value="EUR">EUR (€)</option>
+            <option value="KRW">KRW (₩)</option>
+            <option value="USD">USD ($)</option>
+            <option value="TWD">TWD ($)</option>
+          </select>
+          <input id="exchangeRateInput" type="number" step="0.0001" value="0.215" onchange="updateCurrency()"
+            style="background-color: var(--bg-subtle); color: var(--text-primary); border: 1px solid var(--border-gold);"
+            class="w-20 rounded-lg px-2.5 py-1.5 font-mono-num text-xs font-bold text-right focus:outline-none" />
+        </div>
+      </div>
+
+      <div class="pt-4 border-t flex items-end justify-between" style="border-color: var(--border-gold);">
+        <div>
+          <span class="text-[10px] font-maison font-bold uppercase tracking-[0.2em] block" style="color: var(--text-secondary);">TOTAL EXPENDITURE</span>
+          <div id="totalForeignCost" class="font-mono-num text-3xl font-extrabold mt-1 gold-text-gradient">¥ 0</div>
+        </div>
+        <span id="totalTwdCost" style="background-color: var(--bg-subtle); color: var(--gold-primary); border: 1px solid var(--border-gold);" 
+          class="font-mono-num text-xs font-bold px-3 py-1.5 rounded-lg">
+          ≈ NT$ 0
+        </span>
+      </div>
+    </div>
+
+    <h3 class="text-[10px] font-maison font-bold uppercase tracking-[0.24em] px-1 mb-2.5" style="color: var(--gold-primary);">DAILY BREAKDOWN</h3>
+    <div id="expenseBreakdownList" class="space-y-2.5"></div>
+  </main>
+
+  <!-- ==================== 視圖 3：行前清單 ==================== -->
+  <main id="view-checklist" class="hidden max-w-lg mx-auto px-4 pt-4">
+    <div class="maison-card p-5 mb-4">
+      <div class="flex items-center justify-between mb-3.5">
+        <div>
+          <h2 class="font-maison font-bold text-base tracking-wider">TRUNK PACKING LIST</h2>
+          <p class="font-mono-num text-xs mt-0.5" style="color: var(--text-secondary);" id="checklistProgress">0 / 0 COMPLETED</p>
+        </div>
+        <button onclick="resetDefaultChecklist()" style="color: var(--gold-primary);" class="px-3 py-1.5 rounded-lg maison-elevated text-xs font-bold active:scale-95 transition-transform">
+          + 精品範本
+        </button>
+      </div>
+
+      <form onsubmit="addChecklistItem(event)" class="flex gap-2">
+        <input id="newCheckInput" type="text" placeholder="輸入必帶物品或精品購物清單..." 
+          style="background-color: var(--bg-elevated); color: var(--text-primary); border-color: var(--border-gold);"
+          class="flex-1 border rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:border-[#C6A87C] transition-all" />
+        <button type="submit" class="px-5 py-2.5 rounded-xl gold-foil-btn text-xs font-extrabold tracking-wider active:scale-95 transition-transform">
+          加入
+        </button>
+      </form>
+    </div>
+
+    <div id="checklistItemsContainer" class="space-y-2.5"></div>
+  </main>
+
+  <!-- 右下角懸浮新增按鈕 -->
+  <button id="addBtn" onclick="openModal()" 
+    class="fixed bottom-24 right-5 z-30 flex items-center gap-2 px-5 py-3.5 rounded-full gold-foil-btn font-extrabold text-sm tracking-wide active:scale-95 transition-all">
+    <i data-lucide="plus" class="w-4 h-4"></i>
+    <span>新增行程</span>
+  </button>
+
+  <!-- 底部精品導航列 -->
+  <nav style="background-color: var(--bg-header); border-color: var(--border-gold);" 
+    class="fixed bottom-0 inset-x-0 z-30 backdrop-blur-xl border-t pb-[env(safe-area-inset-bottom)]">
+    <div class="max-w-lg mx-auto grid grid-cols-3 h-16">
+      <button onclick="switchTab('schedule')" id="nav-schedule" class="flex flex-col items-center justify-center gap-1 font-bold">
+        <i data-lucide="compass" class="w-5 h-5"></i>
+        <span class="text-[10px] font-maison tracking-widest uppercase">行程表</span>
+      </button>
+      <button onclick="switchTab('expenses')" id="nav-expenses" class="flex flex-col items-center justify-center gap-1 font-medium">
+        <i data-lucide="credit-card" class="w-5 h-5"></i>
+        <span class="text-[10px] font-maison tracking-widest uppercase">費用統計</span>
+      </button>
+      <button onclick="switchTab('checklist')" id="nav-checklist" class="flex flex-col items-center justify-center gap-1 font-medium">
+        <i data-lucide="briefcase" class="w-5 h-5"></i>
+        <span class="text-[10px] font-maison tracking-widest uppercase">行前清單</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- ==================== 動態互動式區間日曆彈窗 ==================== -->
+  <div id="calendarModal" class="fixed inset-0 z-50 hidden bg-black/70 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div style="background-color: var(--bg-card); border-color: var(--border-gold);" 
+      class="w-full max-w-md rounded-t-3xl sm:rounded-3xl p-6 border shadow-2xl animate-sheet">
+      <div class="flex items-center justify-between mb-4">
+        <div>
+          <h3 class="font-maison text-lg font-bold tracking-wider gold-text-gradient">SELECT DATES</h3>
+          <p class="text-xs mt-0.5" style="color: var(--text-secondary);">點選「出發日」與「結束日」動態更新天數</p>
+        </div>
+        <button onclick="closeCalendarModal()" style="color: var(--gold-primary);" class="w-8 h-8 rounded-full maison-elevated flex items-center justify-center">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <div class="grid grid-cols-2 gap-2.5 mb-4">
+        <div id="calStartBox" class="p-3 rounded-xl border transition-all">
+          <span class="text-[9px] font-maison font-bold uppercase tracking-[0.2em] block" style="color: var(--gold-primary);">DEPARTURE</span>
+          <span id="calStartText" class="font-mono-num text-sm font-extrabold mt-0.5 block">請選擇</span>
+        </div>
+        <div id="calEndBox" class="p-3 rounded-xl border transition-all">
+          <span class="text-[9px] font-maison font-bold uppercase tracking-[0.2em] block" style="color: var(--gold-primary);">RETURN</span>
+          <span id="calEndText" class="font-mono-num text-sm font-extrabold mt-0.5 block">請選擇</span>
+        </div>
+      </div>
+
+      <div class="flex items-center justify-between mb-3 px-1">
+        <button type="button" onclick="changeCalMonth(-1)" style="color: var(--gold-primary);" class="w-8 h-8 rounded-full maison-elevated flex items-center justify-center active:scale-90 transition-transform">
+          <i data-lucide="chevron-left" class="w-4 h-4"></i>
+        </button>
+        <span id="calMonthTitle" class="font-maison text-sm font-bold tracking-widest">2026.10</span>
+        <button type="button" onclick="changeCalMonth(1)" style="color: var(--gold-primary);" class="w-8 h-8 rounded-full maison-elevated flex items-center justify-center active:scale-90 transition-transform">
+          <i data-lucide="chevron-right" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <div class="grid grid-cols-7 text-center font-maison text-[10px] font-bold mb-1.5" style="color: var(--gold-primary);">
+        <span>SUN</span><span>MON</span><span>TUE</span><span>WED</span><span>THU</span><span>FRI</span><span>SAT</span>
+      </div>
+
+      <div id="calendarGrid" class="grid grid-cols-7 gap-y-1 text-center font-mono-num text-xs font-bold"></div>
+
+      <div class="mt-5 pt-4 border-t flex items-center justify-between gap-3" style="border-color: var(--border-gold);">
+        <div class="text-xs font-bold" style="color: var(--text-secondary);">
+          DURATION <span id="calPreviewDays" class="font-mono-num text-base font-extrabold mx-1" style="color: var(--gold-primary);">5</span> DAYS
+        </div>
+        <button type="button" onclick="confirmDateRange()" 
+          class="px-6 py-3 rounded-xl gold-foil-btn text-xs font-extrabold tracking-wider uppercase active:scale-95 transition-transform">
+          套用日期
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 新增 / 編輯行程彈窗 (含 24H 滾輪時間選擇器) ==================== -->
+  <div id="itemModal" class="fixed inset-0 z-50 hidden bg-black/70 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div style="background-color: var(--bg-card); border-color: var(--border-gold);" 
+      class="w-full max-w-md rounded-t-3xl sm:rounded-3xl p-6 border shadow-2xl max-h-[92vh] overflow-y-auto animate-sheet">
+      <div class="flex items-center justify-between mb-4">
+        <h3 id="modalTitle" class="font-maison text-lg font-bold tracking-wider gold-text-gradient">NEW ITINERARY</h3>
+        <button onclick="closeModal()" style="color: var(--gold-primary);" class="w-8 h-8 rounded-full maison-elevated flex items-center justify-center">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <form id="itemForm" onsubmit="saveItem(event)" class="space-y-4">
+        <input type="hidden" id="editItemId" />
+        <input type="hidden" id="itemTime" value="10:00" />
+        
+        <!-- 客製化 24 小時制滾輪時間選擇器 -->
+        <div class="maison-elevated rounded-2xl p-3.5">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-[10px] font-maison font-bold uppercase tracking-[0.2em]" style="color: var(--gold-primary);">24H TIME</span>
+            <span id="digitalTimePreview" class="font-mono-num text-base font-extrabold tracking-wider px-3 py-0.5 rounded-lg gold-foil-btn">
+              10:00
+            </span>
+          </div>
+
+          <div class="relative grid grid-cols-2 rounded-xl overflow-hidden" style="background-color: var(--bg-card); border: 1px solid var(--border-gold);">
+            <div style="background-color: var(--bg-subtle); border-color: var(--border-gold);" 
+              class="pointer-events-none absolute inset-x-2 top-1/2 -translate-y-1/2 h-12 rounded-xl border opacity-80"></div>
+            <div style="color: var(--gold-primary);" class="pointer-events-none absolute inset-0 flex items-center justify-center font-mono-num text-xl font-extrabold z-10">:</div>
+
+            <div id="hourWheel" class="wheel-scroller no-scrollbar relative z-10" onscroll="handleWheelScroll('hour')"></div>
+            <div id="minuteWheel" class="wheel-scroller no-scrollbar relative z-10" onscroll="handleWheelScroll('minute')"></div>
+          </div>
+
+          <div class="flex gap-1.5 mt-2.5 overflow-x-auto no-scrollbar">
+            <button type="button" onclick="setWheelTime(9, 0)" style="color: var(--gold-primary);" class="flex-shrink-0 px-2.5 py-1 rounded-lg font-mono-num text-[11px] font-bold maison-elevated">09:00</button>
+            <button type="button" onclick="setWheelTime(11, 30)" style="color: var(--gold-primary);" class="flex-shrink-0 px-2.5 py-1 rounded-lg font-mono-num text-[11px] font-bold maison-elevated">11:30</button>
+            <button type="button" onclick="setWheelTime(14, 0)" style="color: var(--gold-primary);" class="flex-shrink-0 px-2.5 py-1 rounded-lg font-mono-num text-[11px] font-bold maison-elevated">14:00</button>
+            <button type="button" onclick="setWheelTime(17, 30)" style="color: var(--gold-primary);" class="flex-shrink-0 px-2.5 py-1 rounded-lg font-mono-num text-[11px] font-bold maison-elevated">17:30</button>
+            <button type="button" onclick="setWheelTime(19, 30)" style="color: var(--gold-primary);" class="flex-shrink-0 px-2.5 py-1 rounded-lg font-mono-num text-[11px] font-bold maison-elevated">19:30</button>
+            <button type="button" onclick="setWheelTime(21, 30)" style="color: var(--gold-primary);" class="flex-shrink-0 px-2.5 py-1 rounded-lg font-mono-num text-[11px] font-bold maison-elevated">21:30</button>
+          </div>
+        </div>
+
+        <!-- 分類標籤 -->
+        <div>
+          <label class="block text-[10px] font-maison font-bold uppercase tracking-[0.2em] mb-1.5" style="color: var(--gold-primary);">CATEGORY</label>
+          <div class="grid grid-cols-5 gap-1.5" id="categorySelector">
+            <button type="button" data-cat="spot" onclick="selectCategory('spot')" class="cat-btn py-2.5 rounded-xl border text-[11px] font-bold flex flex-col items-center gap-1">
+              <i data-lucide="landmark" class="w-4 h-4"></i><span>景點</span>
+            </button>
+            <button type="button" data-cat="food" onclick="selectCategory('food')" class="cat-btn py-2.5 rounded-xl border text-[11px] font-bold flex flex-col items-center gap-1">
+              <i data-lucide="utensils" class="w-4 h-4"></i><span>餐飲</span>
+            </button>
+            <button type="button" data-cat="shop" onclick="selectCategory('shop')" class="cat-btn py-2.5 rounded-xl border text-[11px] font-bold flex flex-col items-center gap-1">
+              <i data-lucide="shopping-bag" class="w-4 h-4"></i><span>精品</span>
+            </button>
+            <button type="button" data-cat="transit" onclick="selectCategory('transit')" class="cat-btn py-2.5 rounded-xl border text-[11px] font-bold flex flex-col items-center gap-1">
+              <i data-lucide="train" class="w-4 h-4"></i><span>交通</span>
+            </button>
+            <button type="button" data-cat="hotel" onclick="selectCategory('hotel')" class="cat-btn py-2.5 rounded-xl border text-[11px] font-bold flex flex-col items-center gap-1">
+              <i data-lucide="bed-double" class="w-4 h-4"></i><span>飯店</span>
+            </button>
+          </div>
+          <input type="hidden" id="itemCategory" value="spot" />
+        </div>
+
+        <!-- 行程名稱 -->
+        <div>
+          <label class="block text-[10px] font-maison font-bold uppercase tracking-[0.2em] mb-1" style="color: var(--gold-primary);">TITLE</label>
+          <input id="itemTitle" type="text" required placeholder="例如：Louis Vuitton 銀座並木通旗艦店"
+            style="background-color: var(--bg-elevated); color: var(--text-primary); border-color: var(--border-gold);"
+            class="w-full px-3.5 py-2.5 rounded-xl border text-sm font-bold focus:outline-none focus:border-[#C6A87C]" />
+        </div>
+
+        <!-- 地點與花費 -->
+        <div class="grid grid-cols-3 gap-2.5">
+          <div class="col-span-2">
+            <label class="block text-[10px] font-maison font-bold uppercase tracking-[0.15em] mb-1" style="color: var(--gold-primary);">GOOGLE MAPS 地點或網址</label>
+            <input id="itemLocation" type="text" placeholder="輸入完整店名/地址，或貼上地圖連結"
+              style="background-color: var(--bg-elevated); color: var(--text-primary); border-color: var(--border-gold);"
+              class="w-full px-3.5 py-2.5 rounded-xl border text-sm focus:outline-none focus:border-[#C6A87C]" />
+          </div>
+          <div class="col-span-1">
+            <label class="block text-[10px] font-maison font-bold uppercase tracking-[0.2em] mb-1" style="color: var(--gold-primary);">COST</label>
+            <input id="itemCost" type="number" min="0" placeholder="0"
+              style="background-color: var(--bg-elevated); color: var(--text-primary); border-color: var(--border-gold);"
+              class="w-full px-3 py-2.5 rounded-xl border font-mono-num text-sm font-bold focus:outline-none focus:border-[#C6A87C]" />
+          </div>
+        </div>
+
+        <!-- 備註 -->
+        <div>
+          <label class="block text-[10px] font-maison font-bold uppercase tracking-[0.2em] mb-1" style="color: var(--gold-primary);">CONCIERGE NOTE</label>
+          <textarea id="itemNote" rows="2" placeholder="預約代號、貴賓室資訊或交通提醒..."
+            style="background-color: var(--bg-elevated); color: var(--text-primary); border-color: var(--border-gold);"
+            class="w-full px-3.5 py-2.5 rounded-xl border text-sm focus:outline-none focus:border-[#C6A87C]"></textarea>
+        </div>
+
+        <div class="pt-2 flex gap-2">
+          <button type="button" onclick="closeModal()" style="color: var(--text-secondary);" class="flex-1 py-3 rounded-xl maison-elevated text-xs font-maison font-bold uppercase tracking-wider">
+            取消
+          </button>
+          <button type="submit" class="flex-1 py-3 rounded-xl gold-foil-btn text-xs font-extrabold uppercase tracking-wider">
+            儲存行程
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Firebase 即時同步與離線模組 -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+    import { getFirestore, doc, setDoc, onSnapshot, enableIndexedDbPersistence } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+
+    // ==========================================
+    // 【選填】填入你的 Firebase 金鑰即可啟動多人即時共編
+    // ==========================================
+        const firebaseConfig = {
+      apiKey: "AIzaSyCwpkkwMmjEdM-wIg8L-UDIKOqKGAZhj1A",
+      authDomain: "japan-46e9f.firebaseapp.com",
+      projectId: "japan-46e9f",
+      storageBucket: "japan-46e9f.firebasestorage.app",
+      messagingSenderId: "822422354095",
+      appId: "1:822422354095:web:b002b15e70e5183eb27c5a",
+      measurementId: "G-QP5MK98PLM"
+    };
+
+
+    const urlParams = new URLSearchParams(window.location.search);
+    let tripId = urlParams.get('trip');
+    if (!tripId) {
+      tripId = 'LV-' + Math.random().toString(36).substring(2, 7).toUpperCase();
+      const newUrl = `${window.location.pathname}?trip=${tripId}`;
+      window.history.replaceState({ path: newUrl }, '', newUrl);
+    }
+    document.getElementById('tripCodeDisplay').textContent = `NO. ${tripId}`;
+
+    const todayStr = new Date().toISOString().split('T')[0];
+    const endDefault = new Date();
+    endDefault.setDate(endDefault.getDate() + 4);
+    const endDefaultStr = endDefault.toISOString().split('T')[0];
+
+    window.appState = {
+      title: 'PARIS & TOKYO GRAND TOUR',
+      startDate: todayStr,
+      endDate: endDefaultStr,
+      totalDays: 5,
+      currentDay: 1,
+      activeTab: 'schedule',
+      isLocked: false,
+      theme: localStorage.getItem('maison_trip_theme') || 'ebony',
+      currency: 'JPY',
+      exchangeRate: 0.215,
+      items: [],
+      checklist: []
+    };
+
+    const STORAGE_KEY = `maison_trip_v5_${tripId}`;
+    try {
+      const cached = localStorage.getItem(STORAGE_KEY);
+      if (cached) {
+        const parsed = JSON.parse(cached);
+        window.appState = { ...window.appState, ...parsed, theme: localStorage.getItem('maison_trip_theme') || 'ebony' };
+      }
+    } catch (e) {}
+
+    window.persistData = async function() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(window.appState));
+      } catch (e) {}
+      window.renderApp();
+
+      if (db) {
+        updateSyncBadge('syncing');
+        try {
+          await setDoc(doc(db, "trips", tripId), {
+            title: window.appState.title,
+            startDate: window.appState.startDate,
+            endDate: window.appState.endDate,
+            totalDays: window.appState.totalDays,
+            currency: window.appState.currency,
+            exchangeRate: window.appState.exchangeRate,
+            items: window.appState.items,
+            checklist: window.appState.checklist,
+            updatedAt: Date.now()
+          }, { merge: true });
+          updateSyncBadge('synced');
+        } catch (err) {
+          updateSyncBadge('offline');
+        }
+      }
+    };
+
+    if (db) {
+      onSnapshot(doc(db, "trips", tripId), { includeMetadataChanges: true }, (snap) => {
+        if (snap.exists()) {
+          const data = snap.data();
+          window.appState.title = data.title ?? window.appState.title;
+          window.appState.startDate = data.startDate ?? window.appState.startDate;
+          window.appState.endDate = data.endDate ?? window.appState.endDate;
+          window.appState.totalDays = data.totalDays ?? window.appState.totalDays;
+          window.appState.currency = data.currency ?? window.appState.currency;
+          window.appState.exchangeRate = data.exchangeRate ?? window.appState.exchangeRate;
+          window.appState.items = Array.isArray(data.items) ? data.items : [];
+          window.appState.checklist = Array.isArray(data.checklist) ? data.checklist : [];
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(window.appState));
+          window.renderApp();
+        } else {
+          window.persistData();
+        }
+        updateSyncBadge(snap.metadata.fromCache ? 'offline' : 'synced');
+      });
+    } else {
+      updateSyncBadge('local');
+      window.renderApp();
+    }
+
+    function updateSyncBadge(status) {
+      const el = document.getElementById('syncStatus');
+      const map = {
+        synced: `<span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span><span>LIVE</span>`,
+        syncing: `<span class="w-1.5 h-1.5 rounded-full bg-amber-400 animate-ping"></span><span>SYNC</span>`,
+        offline: `<span class="w-1.5 h-1.5 rounded-full bg-stone-400"></span><span>OFFLINE</span>`,
+        local: `<span class="w-1.5 h-1.5 rounded-full bg-[#C6A87C]"></span><span>READY</span>`
+      };
+      el.innerHTML = map[status] || map.local;
+    }
+  </script>
+
+  <!-- 核心互動、Google Maps 官方 Universal Link 與 24H 滾輪引擎 -->
+  <script>
+    let sortableInstance = null;
+    let calViewYear = new Date().getFullYear();
+    let calViewMonth = new Date().getMonth();
+    let tempStart = '';
+    let tempEnd = '';
+    let toastTimer = null;
+    let selectedHour = 10;
+    let selectedMinute = 0;
+    let wheelScrollTimers = { hour: null, minute: null };
+
+    const CATEGORY_META = {
+      spot:    { icon: 'landmark', label: '景點' },
+      food:    { icon: 'utensils', label: '餐飲' },
+      shop:    { icon: 'shopping-bag', label: '精品' },
+      transit: { icon: 'train', label: '交通' },
+      hotel:   { icon: 'bed-double', label: '飯店' }
+    };
+
+    const CURRENCY_SYMBOL = { JPY: '¥', EUR: '€', KRW: '₩', USD: '$', TWD: 'NT$' };
+
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
+
+    // ==================== 修復版：產生官方 Google Maps 跨平台通用連結 ====================
+    function buildGoogleMapsHref(rawLocation) {
+      const clean = (rawLocation || '').trim();
+      if (!clean) return '#';
+      // 如果使用者直接貼入 Google Maps 分享網址（https://maps.app.goo.gl/... 或 https://www.google.com/maps/...）
+      if (/^https?:\/\//i.test(clean)) {
+        return clean;
+      }
+      // 使用 Google Maps 官方 Maps URLs v1 標準格式，確保 iOS App 與網頁版 100% 正確搜尋
+      return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(clean)}`;
+    }
+
+    // ==================== 客製化 24H 滾輪初始化與控制 ====================
+    function initTimeWheels() {
+      const hourWheel = document.getElementById('hourWheel');
+      const minuteWheel = document.getElementById('minuteWheel');
+      if (!hourWheel || hourWheel.children.length > 0) return;
+
+      hourWheel.innerHTML = '<div class="h-12"></div>';
+      for (let h = 0; h < 24; h++) {
+        const val = String(h).padStart(2, '0');
+        const div = document.createElement('div');
+        div.className = 'wheel-item';
+        div.dataset.val = h;
+        div.textContent = val;
+        div.onclick = () => setWheelTime(h, selectedMinute);
+        hourWheel.appendChild(div);
+      }
+      hourWheel.innerHTML += '<div class="h-12"></div>';
+
+      minuteWheel.innerHTML = '<div class="h-12"></div>';
+      for (let m = 0; m < 60; m++) {
+        const val = String(m).padStart(2, '0');
+        const div = document.createElement('div');
+        div.className = 'wheel-item';
+        div.dataset.val = m;
+        div.textContent = val;
+        div.onclick = () => setWheelTime(selectedHour, m);
+        minuteWheel.appendChild(div);
+      }
+      minuteWheel.innerHTML += '<div class="h-12"></div>';
+    }
+
+    function setWheelTime(h, m, smooth = true) {
+      selectedHour = Math.max(0, Math.min(23, Number(h)));
+      selectedMinute = Math.max(0, Math.min(59, Number(m)));
+
+      const hourWheel = document.getElementById('hourWheel');
+      const minuteWheel = document.getElementById('minuteWheel');
+      const behavior = smooth ? 'smooth' : 'auto';
+
+      hourWheel.scrollTo({ top: selectedHour * 48, behavior });
+      minuteWheel.scrollTo({ top: selectedMinute * 48, behavior });
+
+      syncTimeDisplay();
+    }
+
+    function handleWheelScroll(type) {
+      clearTimeout(wheelScrollTimers[type]);
+      const el = document.getElementById(type === 'hour' ? 'hourWheel' : 'minuteWheel');
+      const idx = Math.round(el.scrollTop / 48);
+
+      if (type === 'hour') {
+        selectedHour = Math.max(0, Math.min(23, idx));
+      } else {
+        selectedMinute = Math.max(0, Math.min(59, idx));
+      }
+      syncTimeDisplay();
+
+      wheelScrollTimers[type] = setTimeout(() => {
+        el.scrollTo({ top: (type === 'hour' ? selectedHour : selectedMinute) * 48, behavior: 'smooth' });
+      }, 90);
+    }
+
+    function syncTimeDisplay() {
+      const formatted = `${String(selectedHour).padStart(2, '0')}:${String(selectedMinute).padStart(2, '0')}`;
+      document.getElementById('itemTime').value = formatted;
+      document.getElementById('digitalTimePreview').textContent = formatted;
+
+      document.querySelectorAll('#hourWheel .wheel-item').forEach(el => {
+        el.classList.toggle('selected', Number(el.dataset.val) === selectedHour);
+      });
+      document.querySelectorAll('#minuteWheel .wheel-item').forEach(el => {
+        el.classList.toggle('selected', Number(el.dataset.val) === selectedMinute);
+      });
+    }
+
+    // ==================== EBONY / IVORY 主題切換 ====================
+    function toggleTheme() {
+      window.appState.theme = window.appState.theme === 'ebony' ? 'ivory' : 'ebony';
+      localStorage.setItem('maison_trip_theme', window.appState.theme);
+      applyTheme();
+      showToast(window.appState.theme === 'ebony' ? '已切換至 EBONY 黑檀深棕' : '已切換至 IVORY 象牙白皮');
+    }
+
+    function applyTheme() {
+      const isIvory = window.appState.theme === 'ivory';
+      document.documentElement.classList.toggle('theme-ivory', isIvory);
+      document.getElementById('metaThemeColor').setAttribute('content', isIvory ? '#F6F2EB' : '#14100E');
+      document.getElementById('themeLabel').textContent = isIvory ? 'IVORY' : 'EBONY';
+      lucide.createIcons();
+    }
+
+    // ==================== 基礎操作與 Toast ====================
+    function showToast(msg) {
+      const banner = document.getElementById('toastBanner');
+      document.getElementById('toastMessage').textContent = msg;
+      banner.classList.remove('opacity-0', '-translate-y-4');
+      banner.classList.add('opacity-100', 'translate-y-0');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        banner.classList.add('opacity-0', '-translate-y-4');
+        banner.classList.remove('opacity-100', 'translate-y-0');
+      }, 2200);
+    }
+
+    function switchTab(tabName) {
+      window.appState.activeTab = tabName;
+      window.renderApp();
+    }
+
+    function toggleLock() {
+      window.appState.isLocked = !window.appState.isLocked;
+      showToast(window.appState.isLocked ? '已鎖定行程防誤觸' : '已解除鎖定');
+      window.renderApp();
+    }
+
+    function updateTripMeta() {
+      window.appState.title = document.getElementById('tripTitleInput').value.trim() || 'MAISON VOYAGE';
+      window.persistData();
+    }
+
+    // ==================== 動態區間日曆 ====================
+    function calcDaysBetween(startStr, endStr) {
+      const s = new Date(startStr + 'T00:00:00');
+      const e = new Date(endStr + 'T00:00:00');
+      if (isNaN(s) || isNaN(e)) return 1;
+      const diff = Math.round((e - s) / 86400000) + 1;
+      return Math.max(1, Math.min(31, diff));
+    }
+
+    function openCalendarModal() {
+      if (window.appState.isLocked) {
+        showToast('目前已鎖定，請先解鎖');
+        return;
+      }
+      tempStart = window.appState.startDate;
+      tempEnd = window.appState.endDate || window.appState.startDate;
+      const d = new Date(tempStart + 'T00:00:00');
+      calViewYear = d.getFullYear();
+      calViewMonth = d.getMonth();
+      renderCalendar();
+      document.getElementById('calendarModal').classList.remove('hidden');
+    }
+
+    function closeCalendarModal() {
+      document.getElementById('calendarModal').classList.add('hidden');
+    }
+
+    function changeCalMonth(delta) {
+      calViewMonth += delta;
+      if (calViewMonth < 0) { calViewMonth = 11; calViewYear--; }
+      if (calViewMonth > 11) { calViewMonth = 0; calViewYear++; }
+      renderCalendar();
+    }
+
+    function onDateCellClick(dateStr) {
+      if (!tempStart || (tempStart && tempEnd)) {
+        tempStart = dateStr;
+        tempEnd = '';
+      } else {
+        if (dateStr < tempStart) {
+          tempEnd = tempStart;
+          tempStart = dateStr;
+        } else {
+          tempEnd = dateStr;
+        }
+      }
+      renderCalendar();
+    }
+
+    function renderCalendar() {
+      document.getElementById('calMonthTitle').textContent = `${calViewYear}.${String(calViewMonth + 1).padStart(2, '0')}`;
+      document.getElementById('calStartText').textContent = tempStart ? tempStart.replace(/-/g, '/') : 'SELECT';
+      document.getElementById('calEndText').textContent = tempEnd ? tempEnd.replace(/-/g, '/') : (tempStart ? 'SELECT END' : '---');
+
+      const startBox = document.getElementById('calStartBox');
+      const endBox = document.getElementById('calEndBox');
+      if (!tempStart || (tempStart && tempEnd)) {
+        startBox.style.borderColor = 'var(--gold-primary)';
+        startBox.style.backgroundColor = 'var(--bg-elevated)';
+        endBox.style.borderColor = 'var(--border-subtle)';
+        endBox.style.backgroundColor = 'transparent';
+      } else {
+        startBox.style.borderColor = 'var(--border-subtle)';
+        startBox.style.backgroundColor = 'transparent';
+        endBox.style.borderColor = 'var(--gold-primary)';
+        endBox.style.backgroundColor = 'var(--bg-elevated)';
+      }
+
+      const previewEnd = tempEnd || tempStart;
+      const daysCount = tempStart ? calcDaysBetween(tempStart, previewEnd) : 1;
+      document.getElementById('calPreviewDays').textContent = daysCount;
+
+      const grid = document.getElementById('calendarGrid');
+      grid.innerHTML = '';
+
+      const firstDayWeek = new Date(calViewYear, calViewMonth, 1).getDay();
+      const daysInMonth = new Date(calViewYear, calViewMonth + 1, 0).getDate();
+
+      for (let i = 0; i < firstDayWeek; i++) {
+        grid.appendChild(document.createElement('div'));
+      }
+
+      for (let d = 1; d <= daysInMonth; d++) {
+        const mStr = String(calViewMonth + 1).padStart(2, '0');
+        const dStr = String(d).padStart(2, '0');
+        const fullStr = `${calViewYear}-${mStr}-${dStr}`;
+
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.textContent = d;
+        btn.onclick = () => onDateCellClick(fullStr);
+
+        const isStart = fullStr === tempStart;
+        const isEnd = fullStr === tempEnd;
+        const inRange = tempStart && tempEnd && fullStr > tempStart && fullStr < tempEnd;
+
+        if (isStart || isEnd) {
+          btn.className = 'h-9 rounded-lg gold-foil-btn font-extrabold scale-105 transition-transform';
+        } else if (inRange) {
+          btn.style.backgroundColor = 'var(--bg-subtle)';
+          btn.style.color = 'var(--gold-primary)';
+          btn.className = 'h-9 font-bold';
+        } else {
+          btn.style.color = 'var(--text-primary)';
+          btn.className = 'h-9 rounded-lg hover:opacity-70 transition-opacity';
+        }
+
+        grid.appendChild(btn);
+      }
+      lucide.createIcons();
+    }
+
+    function confirmDateRange() {
+      if (!tempStart) return;
+      const finalEnd = tempEnd || tempStart;
+      const total = calcDaysBetween(tempStart, finalEnd);
+      window.appState.startDate = tempStart;
+      window.appState.endDate = finalEnd;
+      window.appState.totalDays = total;
+      if (window.appState.currentDay > total) window.appState.currentDay = 1;
+      closeCalendarModal();
+      showToast(`已套用 ${total} 天行程`);
+      window.persistData();
+    }
+
+    // ==================== 行程與彈窗操作 ====================
+    function selectDay(day) {
+      window.appState.currentDay = day;
+      window.renderApp();
+      setTimeout(() => {
+        const activeTab = document.querySelector('#dayTabs button.gold-foil-btn');
+        if (activeTab) activeTab.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+      }, 50);
+    }
+
+    function getFormattedDate(startDateStr, dayIndex) {
+      if (!startDateStr) return '';
+      const date = new Date(startDateStr + 'T00:00:00');
+      if (isNaN(date.getTime())) return '';
+      date.setDate(date.getDate() + (dayIndex - 1));
+      const weeks = ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'];
+      const m = String(date.getMonth() + 1).padStart(2, '0');
+      const d = String(date.getDate()).padStart(2, '0');
+      return `${m}.${d} ${weeks[date.getDay()]}`;
+    }
+
+    function selectCategory(cat) {
+      document.getElementById('itemCategory').value = cat;
+      document.querySelectorAll('.cat-btn').forEach(btn => {
+        if (btn.dataset.cat === cat) {
+          btn.className = 'cat-btn py-2.5 rounded-xl gold-foil-btn text-[11px] font-extrabold flex flex-col items-center gap-1 scale-105 transition-all';
+          btn.style.borderColor = 'transparent';
+        } else {
+          btn.className = 'cat-btn py-2.5 rounded-xl maison-elevated text-[11px] font-bold flex flex-col items-center gap-1 transition-all';
+          btn.style.color = 'var(--text-secondary)';
+        }
+      });
+    }
+
+    function openModal(itemId = null) {
+      if (window.appState.isLocked) {
+        showToast('目前已鎖定，請先解鎖');
+        return;
+      }
+      initTimeWheels();
+      const modal = document.getElementById('itemModal');
+      document.getElementById('itemForm').reset();
+      modal.classList.remove('hidden');
+
+      if (itemId) {
+        const item = window.appState.items.find(i => i.id === itemId);
+        if (!item) return;
+        document.getElementById('modalTitle').textContent = 'EDIT ITINERARY';
+        document.getElementById('editItemId').value = item.id;
+        document.getElementById('itemTitle').value = item.title;
+        document.getElementById('itemLocation').value = item.location || '';
+        document.getElementById('itemCost').value = item.cost || '';
+        document.getElementById('itemNote').value = item.note || '';
+        selectCategory(item.category || 'spot');
+
+        const [h, m] = (item.time || '10:00').split(':').map(Number);
+        setTimeout(() => setWheelTime(h, m, false), 20);
+      } else {
+        document.getElementById('modalTitle').textContent = `DAY ${String(window.appState.currentDay).padStart(2, '0')} • ADD`;
+        document.getElementById('editItemId').value = '';
+        selectCategory('spot');
+        setTimeout(() => setWheelTime(10, 0, false), 20);
+      }
+      lucide.createIcons();
+    }
+
+    function closeModal() {
+      document.getElementById('itemModal').classList.add('hidden');
+    }
+
+    function saveItem(e) {
+      e.preventDefault();
+      const id = document.getElementById('editItemId').value;
+      const category = document.getElementById('itemCategory').value;
+      const time = document.getElementById('itemTime').value;
+      const title = document.getElementById('itemTitle').value.trim();
+      const location = document.getElementById('itemLocation').value.trim();
+      const cost = Number(document.getElementById('itemCost').value) || 0;
+      const note = document.getElementById('itemNote').value.trim();
+
+      if (id) {
+        const idx = window.appState.items.findIndex(i => i.id === id);
+        if (idx > -1) {
+          window.appState.items[idx] = { ...window.appState.items[idx], category, time, title, location, cost, note };
+        }
+      } else {
+        const dayItems = window.appState.items.filter(i => i.day === window.appState.currentDay);
+        window.appState.items.push({
+          id: 'it_' + Date.now() + '_' + Math.random().toString(36).substring(2, 5),
+          day: window.appState.currentDay,
+          category,
+          time,
+          title,
+          location,
+          cost,
+          note,
+          order: dayItems.length
+        });
+      }
+
+      closeModal();
+      showToast('已寫入行程誌');
+      window.persistData();
+    }
+
+    function deleteItem(id, event) {
+      event.stopPropagation();
+      if (window.appState.isLocked) return;
+      if (confirm('確定要刪除這筆行程嗎？')) {
+        window.appState.items = window.appState.items.filter(i => i.id !== id);
+        showToast('已移除行程');
+        window.persistData();
+      }
+    }
+
+    function updateCurrency() {
+      const curr = document.getElementById('currencySelect').value;
+      const rateInput = document.getElementById('exchangeRateInput');
+      if (curr !== window.appState.currency) {
+        const defaults = { JPY: 0.215, EUR: 34.8, KRW: 0.024, USD: 32.5, TWD: 1 };
+        rateInput.value = defaults[curr];
+      }
+      window.appState.currency = curr;
+      window.appState.exchangeRate = Number(rateInput.value) || 1;
+      window.persistData();
+    }
+
+    function addChecklistItem(e) {
+      e.preventDefault();
+      if (window.appState.isLocked) return showToast('請先解鎖');
+      const input = document.getElementById('newCheckInput');
+      const text = input.value.trim();
+      if (!text) return;
+      window.appState.checklist.push({ id: 'chk_' + Date.now(), text, done: false });
+      input.value = '';
+      window.persistData();
+    }
+
+    function toggleChecklist(id) {
+      const target = window.appState.checklist.find(c => c.id === id);
+      if (target) {
+        target.done = !target.done;
+        window.persistData();
+      }
+    }
+
+    function deleteChecklist(id) {
+      if (window.appState.isLocked) return;
+      window.appState.checklist = window.appState.checklist.filter(c => c.id !== id);
+      window.persistData();
+    }
+
+    function resetDefaultChecklist() {
+      if (window.appState.isLocked) return showToast('請先解鎖');
+      const defaults = ['護照 & Visit Japan Web', '海外 eSIM / 漫遊開通', '行動電源 & 磁吸快充線', '外幣現金 & 海外高回饋信用卡', '個人常備藥 & 精品防塵袋', '輕便摺疊托特包'];
+      defaults.forEach((txt, idx) => {
+        if (!window.appState.checklist.some(c => c.text === txt)) {
+          window.appState.checklist.push({ id: 'chk_def_' + Date.now() + idx, text: txt, done: false });
+        }
+      });
+      showToast('已匯入精品行前範本');
+      window.persistData();
+    }
+
+    async function shareTrip() {
+      const shareUrl = window.location.href;
+      if (navigator.share) {
+        try {
+          await navigator.share({
+            title: window.appState.title,
+            text: `邀請你一起共編「${window.appState.title}」精品行程誌：`,
+            url: shareUrl
+          });
+        } catch (e) {}
+      } else {
+        navigator.clipboard.writeText(shareUrl);
+        showToast('已複製共編連結！');
+      }
+    }
+
+    // ==================== 核心渲染引擎 ====================
+    window.renderApp = function() {
+      const state = window.appState;
+      const sym = CURRENCY_SYMBOL[state.currency] || '¥';
+
+      applyTheme();
+      document.getElementById('tripTitleInput').value = state.title;
+
+      // 更新頂部動態日曆按鍵
+      const sFmt = state.startDate ? state.startDate.replace(/-/g, '/') : '';
+      const eFmt = state.endDate ? state.endDate.slice(5).replace(/-/g, '/') : sFmt.slice(5);
+      document.getElementById('dateRangeLabel').textContent = `${sFmt} → ${eFmt}`;
+      const nights = Math.max(0, state.totalDays - 1);
+      document.getElementById('totalDaysPill').textContent = `${state.totalDays}D${nights}N`;
+
+      // 鎖定按鈕狀態
+      const lockBtn = document.getElementById('lockToggleBtn');
+      if (state.isLocked) {
+        lockBtn.className = 'h-9 px-3 rounded-xl gold-foil-btn text-[10px] font-maison font-extrabold tracking-wider flex items-center gap-1.5 active:scale-95 transition-all';
+        lockBtn.innerHTML = `<i data-lucide="lock" class="w-3.5 h-3.5"></i><span>LOCKED</span>`;
+        document.getElementById('lockedBanner').classList.remove('hidden');
+        document.getElementById('tripTitleInput').disabled = true;
+      } else {
+        lockBtn.className = 'h-9 px-3 rounded-xl maison-elevated text-[10px] font-maison font-bold tracking-wider flex items-center gap-1.5 active:scale-95 transition-all';
+        lockBtn.style.color = 'var(--text-primary)';
+        lockBtn.innerHTML = `<i data-lucide="unlock" class="w-3.5 h-3.5" style="color: var(--gold-primary);"></i><span>EDIT</span>`;
+        document.getElementById('lockedBanner').classList.add('hidden');
+        document.getElementById('tripTitleInput').disabled = false;
+      }
+
+      // 底部導航切換
+      ['schedule', 'expenses', 'checklist'].forEach(tab => {
+        const viewEl = document.getElementById(`view-${tab}`);
+        const navEl = document.getElementById(`nav-${tab}`);
+        if (state.activeTab === tab) {
+          viewEl.classList.remove('hidden');
+          navEl.style.color = 'var(--gold-primary)';
+          navEl.className = 'flex flex-col items-center justify-center gap-1 font-extrabold';
+        } else {
+          viewEl.classList.add('hidden');
+          navEl.style.color = 'var(--text-muted)';
+          navEl.className = 'flex flex-col items-center justify-center gap-1 font-medium';
+        }
+      });
+
+      document.getElementById('dayTabsContainer').classList.toggle('hidden', state.activeTab !== 'schedule');
+      document.getElementById('addBtn').classList.toggle('hidden', state.activeTab !== 'schedule' || state.isLocked);
+
+      // 渲染天數頁籤
+      const dayTabsEl = document.getElementById('dayTabs');
+      dayTabsEl.innerHTML = '';
+      for (let d = 1; d <= state.totalDays; d++) {
+        const isActive = d === state.currentDay;
+        const dateShort = getFormattedDate(state.startDate, d).split(' ')[0];
+        const btn = document.createElement('button');
+        btn.onclick = () => selectDay(d);
+        if (isActive) {
+          btn.className = 'flex-shrink-0 px-4 py-1.5 rounded-xl gold-foil-btn font-maison text-xs font-extrabold tracking-wider transition-all';
+        } else {
+          btn.className = 'flex-shrink-0 px-4 py-1.5 rounded-xl maison-elevated font-maison text-xs font-bold tracking-wider transition-all';
+          btn.style.color = 'var(--text-secondary)';
+        }
+        btn.innerHTML = `DAY ${String(d).padStart(2, '0')} <span class="font-mono-num opacity-80 text-[10px] ml-1">${dateShort}</span>`;
+        dayTabsEl.appendChild(btn);
+      }
+
+      // 渲染當日行程
+      const dayItems = state.items
+        .filter(i => i.day === state.currentDay)
+        .sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
+
+      const dayCost = dayItems.reduce((sum, i) => sum + (Number(i.cost) || 0), 0);
+      document.getElementById('currentDayTitle').textContent = `DAY ${String(state.currentDay).padStart(2, '0')}`;
+      document.getElementById('currentDateDisplay').textContent = getFormattedDate(state.startDate, state.currentDay);
+      document.getElementById('daySummaryText').textContent = `已排定 ${dayItems.length} 個精品行程`;
+      document.getElementById('dayCostDisplay').textContent = `${sym} ${dayCost.toLocaleString()}`;
+
+      const listEl = document.getElementById('itineraryList');
+      const emptyEl = document.getElementById('emptyState');
+      listEl.innerHTML = '';
+
+      if (dayItems.length === 0) {
+        emptyEl.classList.remove('hidden');
+      } else {
+        emptyEl.classList.add('hidden');
+        dayItems.forEach(item => {
+          const meta = CATEGORY_META[item.category] || CATEGORY_META.spot;
+          const card = document.createElement('div');
+          card.dataset.id = item.id;
+          card.onclick = () => openModal(item.id);
+          card.className = `maison-card p-4 flex items-start gap-3 ${state.isLocked ? '' : 'cursor-pointer active:scale-[0.99]'}`;
+
+          const dragHtml = state.isLocked ? '' : `
+            <div class="drag-handle pt-1.5 cursor-grab active:cursor-grabbing touch-none" style="color: var(--gold-primary);">
+              <i data-lucide="grip-vertical" class="w-4 h-4"></i>
+            </div>
+          `;
+
+          // 使用原生 <a> 標籤 + Google Maps 官方 v1 Universal Link，確保 iPhone 實體 Google Maps App 精準開啟
+          const mapHref = buildGoogleMapsHref(item.location);
+          const displayLocText = /^https?:\/\//i.test(item.location) ? '開啟 Google Maps 地標' : item.location;
+
+          const locHtml = item.location ? `
+            <a href="${mapHref}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()"
+              style="background-color: var(--bg-subtle); color: var(--gold-primary); border: 1px solid var(--border-gold);"
+              class="mt-2.5 inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-bold hover:opacity-85 active:scale-95 transition-all">
+              <i data-lucide="map-pin" class="w-3 h-3 flex-shrink-0"></i>
+              <span class="truncate max-w-[175px]">${displayLocText}</span>
+              <i data-lucide="external-link" class="w-3 h-3 opacity-75 flex-shrink-0"></i>
+            </a>
+          ` : '';
+
+          const costHtml = item.cost > 0 ? `
+            <span style="background-color: var(--bg-subtle); color: var(--gold-primary); border: 1px solid var(--border-subtle);" 
+              class="inline-block ml-2 px-2 py-0.5 rounded-md font-mono-num text-[11px] font-bold">
+              ${sym} ${Number(item.cost).toLocaleString()}
+            </span>
+          ` : '';
+
+          const noteHtml = item.note ? `
+            <p style="background-color: var(--bg-elevated); color: var(--text-secondary); border-color: var(--border-subtle);" 
+              class="mt-2.5 text-xs leading-relaxed whitespace-pre-line p-2.5 rounded-xl border">${item.note}</p>
+          ` : '';
+
+          const delHtml = state.isLocked ? '' : `
+            <button onclick="deleteItem('${item.id}', event)" style="color: var(--text-muted);" class="p-1.5 hover:text-red-400 rounded-xl transition-colors">
+              <i data-lucide="trash-2" class="w-4 h-4"></i>
+            </button>
+          `;
+
+          card.innerHTML = `
+            ${dragHtml}
+            <div class="flex-shrink-0 text-center pt-0.5 w-14">
+              <span class="block font-mono-num text-[15px] font-extrabold tracking-tight" style="color: var(--gold-primary);">${item.time}</span>
+              <span style="background-color: var(--bg-elevated); color: var(--text-secondary); border-color: var(--border-subtle);" 
+                class="inline-flex items-center gap-1 mt-1.5 px-2 py-0.5 rounded-md border text-[10px] font-bold">
+                <i data-lucide="${meta.icon}" class="w-2.5 h-2.5" style="color: var(--gold-primary);"></i> ${meta.label}
+              </span>
+            </div>
+            <div class="flex-1 min-w-0 pl-3 border-l" style="border-color: var(--border-gold);">
+              <div class="flex items-center flex-wrap">
+                <h4 class="font-bold text-[15px] tracking-tight">${item.title}</h4>
+                ${costHtml}
+              </div>
+              ${locHtml}
+              ${noteHtml}
+            </div>
+            ${delHtml}
+          `;
+          listEl.appendChild(card);
+        });
+      }
+
+      if (sortableInstance) sortableInstance.destroy();
+      if (!state.isLocked && dayItems.length > 0 && state.activeTab === 'schedule') {
+        sortableInstance = new Sortable(listEl, {
+          handle: '.drag-handle',
+          animation: 180,
+          ghostClass: 'sortable-ghost',
+          chosenClass: 'sortable-chosen',
+          onEnd: function () {
+            const newOrderIds = Array.from(listEl.children).map(el => el.dataset.id);
+            newOrderIds.forEach((id, index) => {
+              const target = window.appState.items.find(i => i.id === id);
+              if (target) target.order = index;
+            });
+            window.persistData();
+          }
+        });
+      }
+
+      // 渲染費用統計
+      document.getElementById('currencySelect').value = state.currency;
+      document.getElementById('exchangeRateInput').value = state.exchangeRate;
+      const grandTotal = state.items.reduce((sum, i) => sum + (Number(i.cost) || 0), 0);
+      const twdTotal = Math.round(grandTotal * state.exchangeRate);
+      document.getElementById('totalForeignCost').textContent = `${sym} ${grandTotal.toLocaleString()}`;
+      document.getElementById('totalTwdCost').textContent = `≈ NT$ ${twdTotal.toLocaleString()}`;
+
+      const breakdownEl = document.getElementById('expenseBreakdownList');
+      breakdownEl.innerHTML = '';
+      for (let d = 1; d <= state.totalDays; d++) {
+        const dItems = state.items.filter(i => i.day === d && i.cost > 0);
+        const dSum = dItems.reduce((s, i) => s + Number(i.cost), 0);
+        const row = document.createElement('div');
+        row.className = 'maison-card p-4 flex items-center justify-between';
+        row.innerHTML = `
+          <div>
+            <span class="font-maison font-bold text-sm" style="color: var(--gold-primary);">DAY ${String(d).padStart(2, '0')}</span>
+            <span class="font-mono-num text-xs ml-2" style="color: var(--text-secondary);">${getFormattedDate(state.startDate, d)} (${dItems.length})</span>
+          </div>
+          <span class="font-mono-num font-extrabold text-sm">${sym} ${dSum.toLocaleString()}</span>
+        `;
+        breakdownEl.appendChild(row);
+      }
+
+      // 渲染行前清單
+      const chkContainer = document.getElementById('checklistItemsContainer');
+      chkContainer.innerHTML = '';
+      const doneCount = state.checklist.filter(c => c.done).length;
+      document.getElementById('checklistProgress').textContent = `${doneCount} / ${state.checklist.length} COMPLETED`;
+
+      state.checklist.forEach(chk => {
+        const row = document.createElement('div');
+        row.className = 'maison-card px-4 py-3.5 flex items-center justify-between';
+        row.innerHTML = `
+          <label class="flex items-center gap-3 flex-1 cursor-pointer">
+            <input type="checkbox" ${chk.done ? 'checked' : ''} onchange="toggleChecklist('${chk.id}')" 
+              class="w-4 h-4 accent-[#C6A87C] rounded" />
+            <span class="text-sm ${chk.done ? 'line-through opacity-40' : 'font-bold'}">${chk.text}</span>
+          </label>
+          ${state.isLocked ? '' : `
+            <button onclick="deleteChecklist('${chk.id}')" style="color: var(--text-muted);" class="hover:text-red-400 p-1">
+              <i data-lucide="x" class="w-4 h-4"></i>
+            </button>
+          `}
+        `;
+        chkContainer.appendChild(row);
+      });
+
+      lucide.createIcons();
+    };
+
+    window.renderApp();
+  </script>
+</body>
+</html>
