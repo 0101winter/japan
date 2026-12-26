@@ -567,13 +567,14 @@
 
 
     const urlParams = new URLSearchParams(window.location.search);
-    let tripId = urlParams.get('trip');
-    if (!tripId) {
-      tripId = 'LV-' + Math.random().toString(36).substring(2, 7).toUpperCase();
-      const newUrl = `${window.location.pathname}?trip=${tripId}`;
-      window.history.replaceState({ path: newUrl }, '', newUrl);
-    }
-    document.getElementById('tripCodeDisplay').textContent = `NO. ${tripId}`;
+let tripId = urlParams.get('trip');
+if (!tripId) {
+  tripId = localStorage.getItem('maison_last_trip') || ('LV-' + Math.random().toString(36).substring(2, 7).toUpperCase());
+  const newUrl = `${window.location.pathname}?trip=${tripId}`;
+  window.history.replaceState({ path: newUrl }, '', newUrl);
+}
+localStorage.setItem('maison_last_trip', tripId);
+
 
     const todayStr = new Date().toISOString().split('T')[0];
     const endDefault = new Date();
